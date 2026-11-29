@@ -27,9 +27,12 @@
   }
 </style>
 <script>
-  // SPA redirect for GitHub Pages
+  // SPA redirect for GitHub Pages - but DON'T redirect /games/ paths
+  // Those have their own index.html files and should be served directly
   var path = window.location.pathname;
-  if (path !== '/M3NU/' && path !== '/M3NU/index.html') {
+  var isGamePath = path.startsWith('/M3NU/games/');
+  
+  if (!isGamePath && path !== '/M3NU/' && path !== '/M3NU/index.html') {
     window.location.replace('/M3NU/' + (path.startsWith('/M3NU/') ? path.slice(6) : path));
   } else {
     window.location.replace('/M3NU/');
