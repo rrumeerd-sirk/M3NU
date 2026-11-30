@@ -28,6 +28,8 @@ const BOARD_BLUE = '#2F38B0';
 
 
 const WEB_PORTS = [
+  { name: 'CUPHEAD WEB', href: 'games/CupheadWeb-main/', ready: true },
+  { name: 'DELTAVILE', href: 'games/deltavile/', ready: true },
   { name: 'ADOFAI 2014 BACKUP', href: 'games/adofai/', ready: true },
   { name: 'BEATBLOCK WEB', href: 'games/bb-web/', ready: true },
   { name: 'DELTARUNE WEB', href: 'games/dr-web/', ready: true },
