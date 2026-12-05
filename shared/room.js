@@ -28,20 +28,18 @@ const BOARD_BLUE = '#2F38B0';
 
 
 const WEB_PORTS = [
-  { name: 'CUPHEAD WEB', href: 'games/CupheadWeb-main/', ready: true },
-  { name: 'DELTAVILE', href: 'games/deltavile/', ready: true },
   { name: 'ADOFAI 2014 BACKUP', href: 'games/adofai/', ready: true },
   { name: 'BEATBLOCK WEB', href: 'games/bb-web/', ready: true },
   { name: 'DELTARUNE WEB', href: 'games/dr-web/', ready: true },
   { name: 'UNDERTALE WEB', href: 'games/ut-web/', ready: true },
-  { name: 'ROOMS', href: 'games/rooms/', ready: true },
-  { name: 'DR-WEB BATTLE', href: 'https://www.rrumeerd-sirk.github.io/teste', ready: true },
 ];
 
 const DEVICES = [
   { name: 'WEB PORTS', href: null, ready: true, submenu: 'webports' },
-  { name: 'MUSIC PLAYER (W.I.P)', href: 'games/music/', ready: true },
   { name: 'WINDOWS 11 IN BROWSER', href: 'games/win11/', ready: true },
+  { name: 'DELTAROOMS', href: 'games/rooms/', ready: true },
+  { name: 'DR BROWSER BATTLES', href: 'https://www.rrumeerd-sirk.github.io/teste', ready: true },
+  { name: 'DELTAVILE (W.I.P)', href: 'games/deltavile/', ready: true },
 ];
 
 const DELTARUNE_GAMES = [
