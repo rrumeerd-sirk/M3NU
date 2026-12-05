@@ -38,7 +38,7 @@ const DEVICES = [
   { name: 'WEB PORTS', href: null, ready: true, submenu: 'webports' },
   { name: 'WINDOWS 11 IN BROWSER', href: 'games/win11/', ready: true },
   { name: 'DELTAROOMS', href: 'games/rooms/', ready: true },
-  { name: 'DR BROWSER BATTLES', href: 'https://www.rrumeerd-sirk.github.io/teste', ready: true },
+  { name: 'DR BROWSER BATTLES', href: 'https://rrumeerd-sirk.github.io/teste', ready: true },
   { name: 'DELTAVILE (W.I.P)', href: 'games/deltavile/', ready: true },
 ];
 
