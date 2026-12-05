@@ -34,10 +34,11 @@ const WEB_PORTS = [
   { name: 'BEATBLOCK WEB', href: 'games/bb-web/', ready: true },
   { name: 'DELTARUNE WEB', href: 'games/dr-web/', ready: true },
   { name: 'UNDERTALE WEB', href: 'games/ut-web/', ready: true },
+  { name: 'ROOMS', href: 'games/rooms/', ready: true },
+  { name: 'DR-WEB BATTLE', href: 'https://www.rrumeerd-sirk.github.io/teste', ready: true },
 ];
 
 const DEVICES = [
-  { name: 'DELTARUNE WEB BATTLES', href: null, ready: true, submenu: 'deltarune' },
   { name: 'WEB PORTS', href: null, ready: true, submenu: 'webports' },
   { name: 'MUSIC PLAYER (W.I.P)', href: 'games/music/', ready: true },
   { name: 'WINDOWS 11 IN BROWSER', href: 'games/win11/', ready: true },
