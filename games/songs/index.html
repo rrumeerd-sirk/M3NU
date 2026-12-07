@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>song guesser</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: #000;
+      color: #eee;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 8px;
+    }
+    header {
+      flex: 0 0 auto;
+      text-align: center;
+      padding: 4px 0;
+    }
+    h1 { font-size: clamp(1.2rem, 4vw, 1.8rem); color: #ffd700; margin: 0; }
+    .subtitle { font-size: clamp(0.7rem, 2vw, 0.9rem); color: #888; margin-top: 2px; }
+    
+    .game-area { display: none; flex: 1; flex-direction: column; }
+    .game-area.active { display: flex; }
+    
+    .audio-controls {
+      flex: 0 0 auto;
+      background: #111;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      border: 2px solid #333;
+    }
+    .play-btn {
+      background: linear-gradient(135deg, #ffd700, #ffaa00);
+      color: #000;
+      border: none;
+      padding: 10px 28px;
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .play-btn:hover:not(:disabled) { transform: scale(1.03); box-shadow: 0 0 15px #ffd700; }
+    .play-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .play-btn.playing { background: linear-gradient(135deg, #ff4444, #cc0000); }
+    
+    .timer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 10px; }
+    .timer { font-size: clamp(1rem, 3vw, 1.3rem); font-weight: bold; color: #ffd700; font-family: monospace; min-width: 45px; }
+    .progress-bar { flex: 1; height: 6px; background: #222; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: #ffd700; width: 0%; transition: width 0.05s linear; }
+    
+    .options-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 6px;
+      padding: 4px 0;
+      min-height: 0;
+    }
+    .option-btn {
+      background: #111;
+      border: 2px solid #333;
+      color: #ddd;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: clamp(0.65rem, 1.6vw, 0.8rem);
+      text-align: left;
+      transition: all 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .option-btn:hover:not(:disabled) { border-color: #ffd700; background: #1a1a2e; }
+    .option-btn.correct { border-color: #00ff00; background: #0a2a0a; color: #00ff00; }
+    .option-btn.wrong { border-color: #ff4444; background: #2a0a0a; color: #ff4444; }
+    .option-btn:disabled { cursor: default; }
+    
+    .result {
+      flex: 0 0 auto;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: clamp(1rem, 3vw, 1.3rem);
+      display: none;
+      animation: popIn 0.2s ease;
+    }
+    .result.show { display: block; }
+    .result.correct { background: #0a2a0a; border: 2px solid #00ff00; color: #00ff00; }
+    .result.wrong { background: #2a0a0a; border: 2px solid #ff4444; color: #ff4444; }
+    @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    
+    .bottom-row {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+    .next-btn {
+      background: #111;
+      color: #ffd700;
+      border: 2px solid #ffd700;
+      padding: 10px 28px;
+      font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+      border-radius: 50px;
+      cursor: pointer;
+      display: none;
+      transition: all 0.15s;
+    }
+    .next-btn.show { display: inline-block; }
+    .next-btn:hover { background: #ffd700; color: #000; }
+    
+    .stats { font-size: clamp(0.7rem, 2vw, 0.85rem); color: #888; }
+    .song-info { 
+      font-size: clamp(0.6rem, 1.5vw, 0.75rem); 
+      color: #666; 
+      font-family: monospace; 
+      text-align: center;
+      padding: 4px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .loading { flex: 1; display: flex; align-items: center; justify-content: center; color: #888; font-size: 1.2rem; }
+    
+    .options-grid::-webkit-scrollbar { width: 6px; }
+    .options-grid::-webkit-scrollbar-track { background: #000; }
+    .options-grid::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+    .options-grid::-webkit-scrollbar-thumb:hover { background: #555; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Guess the Song</h1>
+      <p class="subtitle">random short clip + 4 seconds</p>
+    </header>
+    
+    <div class="loading" id="loading">Loading songs...</div>
+    
+    <div class="game-area" id="gameArea">
+      <div class="audio-controls">
+        <button class="play-btn" id="playBtn" onclick="playClip()">play clip</button>
+        <div class="timer-row">
+          <span class="timer" id="timer">4.0s</span>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </div>
+      
+      <div class="options-grid" id="optionsGrid"></div>
+      
+      <div class="result" id="result"></div>
+      
+      <div class="bottom-row">
+        <button class="next-btn" id="nextBtn" onclick="nextRound()">Next Round →</button>
+        <div class="song-info" id="songInfo"></div>
+        <div class="stats">Score: <span id="score">0</span> / <span id="total">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio" preload="metadata"></audio>
+
+  <script>
+    let songs = [];
+    let currentSong = null;
+    let options = [];
+    let score = 0;
+    let total = 0;
+    let audio = document.getElementById('audio');
+    let playBtn = document.getElementById('playBtn');
+    let clipStart = 0;
+    let clipDuration = 4; // 4 seconds
+    let isPlaying = false;
+    let progressInterval = null;
+    let audioDuration = 0;
+
+    async function loadSongs() {
+      try {
+        const res = await fetch('songs.json');
+        songs = await res.json();
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('gameArea').classList.add('active');
+        nextRound();
+      } catch (e) {
+        document.getElementById('loading').textContent = 'Failed to load songs: ' + e.message;
+      }
+    }
+
+    function getDisplayName(path) {
+      let name = path.split('/').pop();
+      name = name.replace(/\.(mp3|wav|ogg|flac|m4a)$/i, '');
+      name = name.replace(/^\d+\.\s*"/, '').replace(/"\s*$/, '');
+      name = name.replace(/^\d+\.\s*/, '');
+      return name.trim();
+    }
+
+    function pickRandomSongs(count, exclude = null) {
+      const pool = songs.filter(s => s !== exclude);
+      const shuffled = pool.sort(() => 0.5 - Math.random());
+      return shuffled.slice(0, count);
+    }
+
+    function nextRound() {
+      total++;
+      document.getElementById('total').textContent = total;
+      document.getElementById('score').textContent = score;
+      
+      document.getElementById('optionsGrid').innerHTML = '';
+      document.getElementById('result').classList.remove('show', 'correct', 'wrong');
+      document.getElementById('result').textContent = '';
+      document.getElementById('nextBtn').classList.remove('show');
+      document.getElementById('songInfo').textContent = '';
+      playBtn.textContent = '▶ Play 4-Second Clip';
+      playBtn.classList.remove('playing');
+      playBtn.disabled = true; // Disable until audio loads
+      document.getElementById('timer').textContent = '4.0s';
+      document.getElementById('progressFill').style.width = '0%';
+      
+      audio.pause();
+      audio.currentTime = 0;
+      if (progressInterval) clearInterval(progressInterval);
+      isPlaying = false;
+
+      currentSong = songs[Math.floor(Math.random() * songs.length)];
+      
+      audio.src = currentSong;
+      audio.load();
+
+      const otherSongs = pickRandomSongs(29, currentSong);
+      options = [currentSong, ...otherSongs].sort(() => 0.5 - Math.random());
+      
+      const grid = document.getElementById('optionsGrid');
+      options.forEach((song) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = getDisplayName(song);
+        btn.dataset.path = song;
+        btn.onclick = () => makeGuess(song, btn);
+        grid.appendChild(btn);
+      });
+    }
+
+    // When audio metadata loads, pick random start point and enable play
+    audio.onloadedmetadata = () => {
+      audioDuration = audio.duration;
+      // Pick random start point that allows full clipDuration
+      const maxStart = Math.max(0, audioDuration - clipDuration);
+      clipStart = Math.random() * maxStart;
+      playBtn.disabled = false;
+    };
+
+    function playClip() {
+      if (isPlaying) {
+        audio.pause();
+        audio.currentTime = clipStart;
+        isPlaying = false;
+        playBtn.textContent = '▶ Play 4-Second Clip';
+        playBtn.classList.remove('playing');
+        if (progressInterval) clearInterval(progressInterval);
+        document.getElementById('progressFill').style.width = '0%';
+        document.getElementById('timer').textContent = clipDuration.toFixed(1) + 's';
+        return;
+      }
+
+      audio.currentTime = clipStart;
+      audio.play().catch(e => console.log('Autoplay blocked:', e));
+      isPlaying = true;
+      playBtn.textContent = '⏸ Stop';
+      playBtn.classList.add('playing');
+
+      const startTime = Date.now();
+      progressInterval = setInterval(() => {
+        const elapsed = (Date.now() - startTime) / 1000;
+        const progress = Math.min(elapsed / clipDuration, 1) * 100;
+        document.getElementById('progressFill').style.width = progress + '%';
+        document.getElementById('timer').textContent = Math.max(0, clipDuration - elapsed).toFixed(1) + 's';
+        
+        if (elapsed >= clipDuration) stopClip();
+      }, 50);
+
+      audio.ontimeupdate = () => {
+        if (audio.currentTime >= clipStart + clipDuration) stopClip();
+      };
+    }
+
+    function stopClip() {
+      audio.pause();
+      audio.currentTime = clipStart;
+      isPlaying = false;
+      playBtn.textContent = '▶ Play 4-Second Clip';
+      playBtn.classList.remove('playing');
+      if (progressInterval) clearInterval(progressInterval);
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('timer').textContent = '0.0s';
+    }
+
+    function makeGuess(guessedPath, btn) {
+      if (document.getElementById('result').classList.contains('show')) return;
+      
+      const isCorrect = guessedPath === currentSong;
+      const allBtns = document.querySelectorAll('.option-btn');
+      
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.path === currentSong) b.classList.add('correct');
+        else if (b === btn && !isCorrect) b.classList.add('wrong');
+      });
+
+      const result = document.getElementById('result');
+      if (isCorrect) {
+        score++;
+        result.textContent = '✅ Correct!';
+        result.className = 'result show correct';
+      } else {
+        result.textContent = '❌ Wrong!';
+        result.className = 'result show wrong';
+      }
+      document.getElementById('score').textContent = score;
+
+      document.getElementById('songInfo').textContent = getDisplayName(currentSong);
+      document.getElementById('nextBtn').classList.add('show');
+      stopClip();
+    }
+
+    loadSongs();
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEVICE_MENU</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="THE DEVICE">
+<meta property="og:title" content="DEVICE_MENU">
+<meta property="og:url" content="https://rrumeerd-sirk.github.io/M3NU/">
+<meta property="og:image" content="https://rrumeerd-sirk.github.io/M3NU/og/device-2.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://rrumeerd-sirk.github.io/M3NU/og/device-2.png">
+<link rel="icon" href="/M3NU/favicon.svg" type="image/svg+xml">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; background:#000; overflow:hidden; }
+  body {
+    font-family:'Courier New', Courier, monospace;
+    font-weight:bold; color:#fff; text-transform:uppercase;
+    -webkit-font-smoothing:none; cursor:default;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  #flash {
+    position:fixed; inset:0; background:#fff; opacity:0; z-index:50;
+    pointer-events:none; transition:opacity .45s linear;
+  }
+</style>
+<script>
+  // SPA redirect for GitHub Pages - but DON'T redirect /games/ paths
+  // Those have their own index.html files and should be served directly
+  var path = window.location.pathname;
+  var isGamePath = path.startsWith('/M3NU/games/');
+  
+  if (!isGamePath && path !== '/M3NU/' && path !== '/M3NU/index.html') {
+    window.location.replace('/M3NU/' + (path.startsWith('/M3NU/') ? path.slice(6) : path));
+  } else {
+    window.location.replace('/M3NU/');
+  }
+</script>
+</head>
+<body>
+<div id="flash"></div>
+</body>
+</html>
